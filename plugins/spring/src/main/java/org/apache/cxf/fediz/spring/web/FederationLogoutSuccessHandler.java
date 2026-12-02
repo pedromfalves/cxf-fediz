@@ -33,19 +33,24 @@ import org.apache.cxf.fediz.core.processor.RedirectionResponse;
 import org.apache.cxf.fediz.spring.FederationConfig;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Required;
+import org.springframework.beans.factory.InitializingBean;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
+import org.springframework.util.Assert;
 
-public class FederationLogoutSuccessHandler implements LogoutSuccessHandler {
+public class FederationLogoutSuccessHandler implements LogoutSuccessHandler, InitializingBean {
 
     private static final Logger LOG = LoggerFactory.getLogger(FederationLogoutSuccessHandler.class);
 
     private FederationConfig federationConfig;
 
-    @Required
     public void setFederationConfig(FederationConfig federationConfig) {
         this.federationConfig = federationConfig;
+    }
+
+    @Override
+    public void afterPropertiesSet() {
+        Assert.notNull(this.federationConfig, "FederationConfig cannot be null.");
     }
 
     @Override

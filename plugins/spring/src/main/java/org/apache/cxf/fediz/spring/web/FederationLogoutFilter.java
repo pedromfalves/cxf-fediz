@@ -18,15 +18,16 @@
  */
 package org.apache.cxf.fediz.spring.web;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.cxf.fediz.core.FederationConstants;
 import org.apache.cxf.fediz.spring.FederationConfig;
-import org.springframework.beans.factory.annotation.Required;
 import org.springframework.security.web.authentication.logout.LogoutFilter;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.authentication.logout.LogoutSuccessHandler;
-import org.springframework.security.web.util.matcher.AntPathRequestMatcher;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.util.Assert;
 
 public class FederationLogoutFilter extends LogoutFilter {
 
@@ -37,9 +38,14 @@ public class FederationLogoutFilter extends LogoutFilter {
         super(logoutSuccessHandler, handlers);
     }
 
-    @Required
     public void setFederationConfig(FederationConfig federationConfig) {
         this.federationConfig = federationConfig;
+    }
+
+    @Override
+    public void afterPropertiesSet() throws ServletException {
+        super.afterPropertiesSet();
+        Assert.notNull(this.federationConfig, "FederationConfig cannot be null.");
     }
 
     @Override
@@ -57,8 +63,9 @@ public class FederationLogoutFilter extends LogoutFilter {
             }
             this.logoutUrl = federationConfig.getFedizContext(contextName).getLogoutURL();
         }
-        if (this.logoutUrl != null && !this.logoutUrl.isEmpty()) {
-            super.setLogoutRequestMatcher(new AntPathRequestMatcher(logoutUrl));
+        // A logout URL without a leading slash never matches a request, and is not a valid path pattern
+        if (this.logoutUrl != null && this.logoutUrl.startsWith("/")) {
+            super.setLogoutRequestMatcher(PathPatternRequestMatcher.pathPattern(logoutUrl));
             return super.requiresLogout(request, response);
         }
         return false;
