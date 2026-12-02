@@ -37,7 +37,7 @@ public class FederationPrincipalImpl extends GenericPrincipal implements FedizPr
 
     public FederationPrincipalImpl(String username, List<String> roles,
             List<Claim> claims, Element loginToken) {
-        super(username, null, roles);
+        super(username, roles);
         this.claims = new ClaimCollection(claims);
         this.loginToken = loginToken;
         if (roles != null) {

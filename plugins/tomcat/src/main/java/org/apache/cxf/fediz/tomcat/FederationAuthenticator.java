@@ -184,7 +184,7 @@ public class FederationAuthenticator extends FormAuthenticator {
     }
 
     /**
-     * Main authentication entry point since Tomcat 9.0.121.
+     * Main authentication entry point since Tomcat 11.0.25, which is the minimum version.
      * {@link org.apache.catalina.authenticator.AuthenticatorBase#invoke} calls this
      * method (instead of {@link #authenticate(Request, HttpServletResponse)}) and,
      * if the result is
@@ -244,7 +244,7 @@ public class FederationAuthenticator extends FormAuthenticator {
     }
 
     /**
-     * Retained for backwards compatibility. Since Tomcat 9.0.121 the container no longer calls this method;
+     * Retained for backwards compatibility. Since Tomcat 11.0.25 the container no longer calls this method;
      * use {@link #doAuthenticateExtended(Request, HttpServletResponse)} instead.
      */
     @Override
@@ -393,7 +393,7 @@ public class FederationAuthenticator extends FormAuthenticator {
                 session.removeNote(SESSION_SAVED_REQUEST_PREFIX + uri); // cleanup session
                 synchronized (session) {
                     session.setNote(Constants.FORM_REQUEST_NOTE, saved);
-                    // Since Tomcat 9.0.121 this returns PASSED_CONSTRAINTS_NEED_REFRESH for
+                    // Since Tomcat 11.0.25 this returns PASSED_CONSTRAINTS_NEED_REFRESH for
                     // non-GET saved requests so that AuthenticatorBase re-evaluates the
                     // security constraints against the restored request before processing it.
                     return super.restoreRequest(request, session);
