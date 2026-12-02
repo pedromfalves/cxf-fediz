@@ -51,7 +51,7 @@ subflow to get a RP token from the STS.
         <transition
             on-exception="org.apache.cxf.fediz.core.exception.ProcessingException" to="viewBadRequest" />
         <transition
-            on-exception="javax.ws.rs.BadRequestException" to="viewBadRequest" />
+            on-exception="jakarta.ws.rs.BadRequestException" to="viewBadRequest" />
         <transition on-exception="java.lang.Throwable" to="scInternalServerError" />
     </action-state>
     

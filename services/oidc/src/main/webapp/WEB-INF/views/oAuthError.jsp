@@ -1,4 +1,4 @@
-<%@ page import="javax.servlet.http.HttpServletRequest, org.apache.cxf.rs.security.oauth2.common.OAuthError" %>
+<%@ page import="jakarta.servlet.http.HttpServletRequest, org.apache.cxf.rs.security.oauth2.common.OAuthError" %>
 
 <%
     OAuthError error = (OAuthError)request.getAttribute("data");

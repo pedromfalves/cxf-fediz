@@ -1,4 +1,4 @@
-<%@ page import="javax.servlet.http.HttpServletRequest, org.apache.cxf.rs.security.oauth2.common.OOBAuthorizationResponse" %>
+<%@ page import="jakarta.servlet.http.HttpServletRequest, org.apache.cxf.rs.security.oauth2.common.OOBAuthorizationResponse" %>
 
 <%
     OOBAuthorizationResponse authResponse = (OOBAuthorizationResponse)request.getAttribute("data");

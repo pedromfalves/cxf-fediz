@@ -17,9 +17,9 @@
   specific language governing permissions and limitations
   under the License.
 -->
-<web-app xmlns="http://java.sun.com/xml/ns/javaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
-    version="3.0" metadata-complete="true">
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd"
+    version="6.1" metadata-complete="true">
 
     <description>WS Federation Simple Web Application Example</description>
     <display-name>WS Federation Simple Web Application Example</display-name>
@@ -44,10 +44,10 @@
         <servlet-name>FederationServlet</servlet-name>
         <servlet-class>org.apache.cxf.jaxrs.servlet.CXFNonSpringJaxrsServlet</servlet-class>
         <!-- 
-           All JAX-RS 2.0 implementation servlets will accept 'javax.ws.rs.Application' init parameters
+           All JAX-RS 2.0 implementation servlets will accept 'jakarta.ws.rs.Application' init parameters
         -->
         <init-param>
-            <param-name>javax.ws.rs.Application</param-name>
+            <param-name>jakarta.ws.rs.Application</param-name>
             <param-value>org.apache.cxf.fediz.example.FederationApplication</param-value>
         </init-param>
     </servlet>

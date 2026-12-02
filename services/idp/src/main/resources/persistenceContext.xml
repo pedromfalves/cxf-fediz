@@ -48,7 +48,7 @@
         </property>
         <property name="jpaPropertyMap">
             <map>
-                <entry key="javax.persistence.validation.factory" value-ref="validator" />
+                <entry key="jakarta.persistence.validation.factory" value-ref="validator" />
             </map>
         </property>
     </bean>

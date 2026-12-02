@@ -25,8 +25,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
 
-import javax.servlet.ServletException;
-
+import jakarta.servlet.ServletException;
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.LifecycleState;
 import org.apache.catalina.connector.Connector;
