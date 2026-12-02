@@ -25,6 +25,8 @@ import java.math.BigInteger;
 import java.net.URI;
 import java.net.URL;
 import java.security.cert.X509Certificate;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Collections;
 import java.util.List;
 
@@ -83,8 +85,6 @@ import org.apache.wss4j.common.util.KeyUtils;
 import org.apache.wss4j.common.util.XMLUtils;
 import org.apache.wss4j.dom.WSConstants;
 import org.apache.wss4j.dom.message.WSSecEncrypt;
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -1224,10 +1224,10 @@ public class FederationResponseTest {
         callbackHandler.setIssuer(TEST_RSTR_ISSUER);
         callbackHandler.setSubjectName(TEST_USER);
         ConditionsBean cp = new ConditionsBean();
-        DateTime currentTime = new DateTime();
+        Instant currentTime = Instant.now();
         currentTime = currentTime.minusSeconds(60);
         cp.setNotAfter(currentTime);
-        currentTime = new DateTime();
+        currentTime = Instant.now();
         currentTime = currentTime.minusSeconds(300);
         cp.setNotBefore(currentTime);
         AudienceRestrictionBean audienceRestriction = new AudienceRestrictionBean();
@@ -1271,10 +1271,10 @@ public class FederationResponseTest {
         callbackHandler.setIssuer(TEST_RSTR_ISSUER);
         callbackHandler.setSubjectName(TEST_USER);
         ConditionsBean cp = new ConditionsBean();
-        DateTime currentTime = new DateTime();
+        Instant currentTime = Instant.now();
         currentTime = currentTime.plusSeconds(300);
         cp.setNotAfter(currentTime);
-        currentTime = new DateTime();
+        currentTime = Instant.now();
         currentTime = currentTime.plusSeconds(30);
         cp.setNotBefore(currentTime);
         AudienceRestrictionBean audienceRestriction = new AudienceRestrictionBean();
@@ -1594,7 +1594,7 @@ public class FederationResponseTest {
 
         // Change IssueInstant attribute
         String issueInstance = token.getAttributeNS(null, "IssueInstant");
-        DateTime issueDateTime = new DateTime(issueInstance, DateTimeZone.UTC);
+        Instant issueDateTime = Instant.parse(issueInstance);
         issueDateTime = issueDateTime.plusSeconds(1);
         token.setAttributeNS(null, "IssueInstant", issueDateTime.toString());
 
@@ -1736,6 +1736,104 @@ public class FederationResponseTest {
 
         // return doc.getDocumentElement();
         return DOM2Writer.nodeToString(doc);
+    }
+
+    /**
+     * The Conditions of the token give the created and expiry time of the response
+     */
+    @org.junit.jupiter.api.Test
+    public void validateTokenCreatedAndExpires() throws Exception {
+        Instant notBefore = Instant.now().minusSeconds(60).truncatedTo(ChronoUnit.MILLIS);
+        Instant notAfter = Instant.now().plusSeconds(300).truncatedTo(ChronoUnit.MILLIS);
+
+        FedizResponse wfRes = processToken(notBefore, notAfter, STSUtil.SAMPLE_RSTR_COLL_MSG);
+
+        Assertions.assertEquals(notBefore, wfRes.getTokenCreated());
+        Assertions.assertEquals(notAfter, wfRes.getTokenExpires());
+    }
+
+    /**
+     * Validate SAML 2 token which is not yet valid, outside of the maximum clock skew range
+     */
+    @org.junit.jupiter.api.Test
+    public void validateSAML2TokenNotYetValid() throws Exception {
+        ProcessingException ex = Assertions.assertThrows(ProcessingException.class,
+            () -> processToken(Instant.now().plusSeconds(120), Instant.now().plusSeconds(300),
+                               STSUtil.SAMPLE_RSTR_COLL_MSG));
+        Assertions.assertEquals(TYPE.TOKEN_EXPIRED, ex.getType());
+    }
+
+    /**
+     * The Lifetime of the RSTR takes precedence over the Conditions of the token. The created time is
+     * in the future, but within the maximum clock skew range.
+     */
+    @org.junit.jupiter.api.Test
+    public void validateRSTRLifetime() throws Exception {
+        Instant created = Instant.now().plusSeconds(30).truncatedTo(ChronoUnit.MILLIS);
+        Instant expires = Instant.now().plusSeconds(200).truncatedTo(ChronoUnit.MILLIS);
+
+        FedizResponse wfRes = processToken(Instant.now(), Instant.now().plusSeconds(300),
+                                           createRSTRWithLifetime(created, expires));
+
+        Assertions.assertEquals(created, wfRes.getTokenCreated());
+        Assertions.assertEquals(expires, wfRes.getTokenExpires());
+    }
+
+    @org.junit.jupiter.api.Test
+    public void validateRSTRLifetimeNotYetValid() throws Exception {
+        String rstr = createRSTRWithLifetime(Instant.now().plusSeconds(120), Instant.now().plusSeconds(300));
+        ProcessingException ex = Assertions.assertThrows(ProcessingException.class,
+            () -> processToken(Instant.now(), Instant.now().plusSeconds(300), rstr));
+        Assertions.assertEquals(TYPE.TOKEN_INVALID, ex.getType());
+    }
+
+    @org.junit.jupiter.api.Test
+    public void validateRSTRLifetimeExpired() throws Exception {
+        String rstr = createRSTRWithLifetime(Instant.now().minusSeconds(300), Instant.now().minusSeconds(60));
+        ProcessingException ex = Assertions.assertThrows(ProcessingException.class,
+            () -> processToken(Instant.now(), Instant.now().plusSeconds(300), rstr));
+        Assertions.assertEquals(TYPE.TOKEN_EXPIRED, ex.getType());
+    }
+
+    private String createRSTRWithLifetime(Instant created, Instant expires) {
+        String lifetime = "<Lifetime xmlns:wsu=\"" + WSConstants.WSU_NS + "\">"
+            + "<wsu:Created>" + created + "</wsu:Created>"
+            + "<wsu:Expires>" + expires + "</wsu:Expires></Lifetime>";
+        String rstr = STSUtil.SAMPLE_RSTR_COLL_MSG
+            .replace("<RequestedSecurityToken>", lifetime + "<RequestedSecurityToken>");
+        Assertions.assertTrue(rstr.contains(lifetime));
+        return rstr;
+    }
+
+    /**
+     * Process a signed SAML 2 token with the given Conditions, with a maximum clock skew of 60 seconds
+     */
+    private FedizResponse processToken(Instant notBefore, Instant notAfter, String rstr) throws Exception {
+        SAML2CallbackHandler callbackHandler = new SAML2CallbackHandler();
+        callbackHandler.setStatement(SAML2CallbackHandler.Statement.ATTR);
+        callbackHandler.setConfirmationMethod(SAML2Constants.CONF_BEARER);
+        callbackHandler.setIssuer(TEST_RSTR_ISSUER);
+        callbackHandler.setSubjectName(TEST_USER);
+        ConditionsBean cp = new ConditionsBean();
+        cp.setNotBefore(notBefore);
+        cp.setNotAfter(notAfter);
+        AudienceRestrictionBean audienceRestriction = new AudienceRestrictionBean();
+        audienceRestriction.getAudienceURIs().add(TEST_AUDIENCE);
+        cp.setAudienceRestrictions(Collections.singletonList(audienceRestriction));
+        callbackHandler.setConditions(cp);
+
+        SAMLCallback samlCallback = new SAMLCallback();
+        SAMLUtil.doSAMLCallback(callbackHandler, samlCallback);
+        SamlAssertionWrapper assertion = new SamlAssertionWrapper(samlCallback);
+
+        FedizRequest wfReq = new FedizRequest();
+        wfReq.setAction(FederationConstants.ACTION_SIGNIN);
+        wfReq.setResponseToken(createSamlToken(assertion, "mystskey", true, rstr));
+
+        configurator = null;
+        FedizContext config = getFederationConfigurator().getFedizContext("ROOT");
+        config.setMaximumClockSkew(BigInteger.valueOf(60));
+        return new FederationProcessorImpl().processRequest(wfReq, config);
     }
 
     private String createSamlToken(SamlAssertionWrapper assertion, String alias, boolean sign)

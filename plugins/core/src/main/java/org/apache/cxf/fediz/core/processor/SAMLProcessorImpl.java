@@ -324,7 +324,11 @@ public class SAMLProcessorImpl extends AbstractFedizProcessor {
             throw new ProcessingException(TYPE.INVALID_REQUEST);
         }
 
-        Instant issueInstant = logoutResponse.getIssueInstant().toDate().toInstant();
+        Instant issueInstant = logoutResponse.getIssueInstant();
+        if (issueInstant == null) {
+            LOG.debug("The LogoutResponse has no IssueInstant");
+            throw new ProcessingException(TYPE.INVALID_REQUEST);
+        }
 
         FedizResponse fedResponse = new FedizResponse(
             null, logoutResponse.getIssuer().getValue(),

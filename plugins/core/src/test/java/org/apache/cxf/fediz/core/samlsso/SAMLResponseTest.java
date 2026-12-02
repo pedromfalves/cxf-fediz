@@ -28,6 +28,8 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
@@ -78,8 +80,6 @@ import org.apache.wss4j.common.saml.bean.SubjectConfirmationDataBean;
 import org.apache.wss4j.common.saml.builder.SAML2Constants;
 import org.apache.wss4j.common.util.DOM2Writer;
 import org.apache.wss4j.dom.WSConstants;
-import org.joda.time.DateTime;
-import org.joda.time.DateTimeZone;
 import org.opensaml.saml.common.SAMLObjectContentReference;
 import org.opensaml.saml.common.SignableSAMLObject;
 import org.opensaml.saml.saml2.core.LogoutResponse;
@@ -689,7 +689,7 @@ public class SAMLResponseTest {
         SubjectConfirmationDataBean subjectConfirmationData = new SubjectConfirmationDataBean();
         subjectConfirmationData.setAddress(TEST_CLIENT_ADDRESS);
         subjectConfirmationData.setInResponseTo(requestId);
-        subjectConfirmationData.setNotAfter(new DateTime().plusMinutes(5));
+        subjectConfirmationData.setNotAfter(Instant.now().plus(Duration.ofMinutes(5)));
         subjectConfirmationData.setRecipient(TEST_REQUEST_URL);
         callbackHandler.setSubjectConfirmationData(subjectConfirmationData);
 
@@ -910,10 +910,10 @@ public class SAMLResponseTest {
         callbackHandler.setSubjectName(TEST_USER);
 
         ConditionsBean cp = new ConditionsBean();
-        DateTime currentTime = new DateTime();
+        Instant currentTime = Instant.now();
         currentTime = currentTime.minusSeconds(60);
         cp.setNotAfter(currentTime);
-        currentTime = new DateTime();
+        currentTime = Instant.now();
         currentTime = currentTime.minusSeconds(300);
         cp.setNotBefore(currentTime);
         AudienceRestrictionBean audienceRestriction = new AudienceRestrictionBean();
@@ -925,7 +925,7 @@ public class SAMLResponseTest {
         SubjectConfirmationDataBean subjectConfirmationData = new SubjectConfirmationDataBean();
         subjectConfirmationData.setAddress(TEST_CLIENT_ADDRESS);
         subjectConfirmationData.setInResponseTo(requestId);
-        subjectConfirmationData.setNotAfter(new DateTime().plusMinutes(5));
+        subjectConfirmationData.setNotAfter(Instant.now().plus(Duration.ofMinutes(5)));
         subjectConfirmationData.setRecipient(TEST_REQUEST_URL);
         callbackHandler.setSubjectConfirmationData(subjectConfirmationData);
 
@@ -988,10 +988,10 @@ public class SAMLResponseTest {
         callbackHandler.setSubjectName(TEST_USER);
 
         ConditionsBean cp = new ConditionsBean();
-        DateTime currentTime = new DateTime();
+        Instant currentTime = Instant.now();
         currentTime = currentTime.plusSeconds(300);
         cp.setNotAfter(currentTime);
-        currentTime = new DateTime();
+        currentTime = Instant.now();
         currentTime = currentTime.plusSeconds(30);
         cp.setNotBefore(currentTime);
         AudienceRestrictionBean audienceRestriction = new AudienceRestrictionBean();
@@ -1003,7 +1003,7 @@ public class SAMLResponseTest {
         SubjectConfirmationDataBean subjectConfirmationData = new SubjectConfirmationDataBean();
         subjectConfirmationData.setAddress(TEST_CLIENT_ADDRESS);
         subjectConfirmationData.setInResponseTo(requestId);
-        subjectConfirmationData.setNotAfter(new DateTime().plusMinutes(5));
+        subjectConfirmationData.setNotAfter(Instant.now().plus(Duration.ofMinutes(5)));
         subjectConfirmationData.setRecipient(TEST_REQUEST_URL);
         callbackHandler.setSubjectConfirmationData(subjectConfirmationData);
 
@@ -1172,7 +1172,7 @@ public class SAMLResponseTest {
         SubjectConfirmationDataBean subjectConfirmationData = new SubjectConfirmationDataBean();
         subjectConfirmationData.setAddress(TEST_CLIENT_ADDRESS);
         subjectConfirmationData.setInResponseTo(requestId);
-        subjectConfirmationData.setNotAfter(new DateTime().plusMinutes(5));
+        subjectConfirmationData.setNotAfter(Instant.now().plus(Duration.ofMinutes(5)));
         subjectConfirmationData.setRecipient(TEST_REQUEST_URL);
         callbackHandler.setSubjectConfirmationData(subjectConfirmationData);
 
@@ -1213,7 +1213,7 @@ public class SAMLResponseTest {
 
         // Change IssueInstant attribute
         String issueInstance = assertionElement.getAttributeNS(null, "IssueInstant");
-        DateTime issueDateTime = new DateTime(issueInstance, DateTimeZone.UTC);
+        Instant issueDateTime = Instant.parse(issueInstance);
         issueDateTime = issueDateTime.plusSeconds(1);
         assertionElement.setAttributeNS(null, "IssueInstant", issueDateTime.toString());
 
@@ -1633,7 +1633,7 @@ public class SAMLResponseTest {
         SubjectConfirmationDataBean subjectConfirmationData = new SubjectConfirmationDataBean();
         subjectConfirmationData.setAddress(TEST_CLIENT_ADDRESS);
         subjectConfirmationData.setInResponseTo(requestId);
-        subjectConfirmationData.setNotAfter(new DateTime().plusMinutes(5));
+        subjectConfirmationData.setNotAfter(Instant.now().plus(Duration.ofMinutes(5)));
         subjectConfirmationData.setRecipient(TEST_REQUEST_URL);
         saml2CallbackHandler.setSubjectConfirmationData(subjectConfirmationData);
 
@@ -1696,7 +1696,7 @@ public class SAMLResponseTest {
         SubjectConfirmationDataBean subjectConfirmationData = new SubjectConfirmationDataBean();
         subjectConfirmationData.setAddress(TEST_CLIENT_ADDRESS);
         subjectConfirmationData.setInResponseTo(requestId);
-        subjectConfirmationData.setNotAfter(new DateTime().plusMinutes(5));
+        subjectConfirmationData.setNotAfter(Instant.now().plus(Duration.ofMinutes(5)));
         subjectConfirmationData.setRecipient(TEST_REQUEST_URL);
         saml2CallbackHandler.setSubjectConfirmationData(subjectConfirmationData);
 
@@ -1738,6 +1738,40 @@ public class SAMLResponseTest {
         doc.appendChild(policyElement);
 
         return encodeResponse(policyElement);
+    }
+
+    /**
+     * A LogoutResponse without an IssueInstant, which is mandatory, must be rejected
+     */
+    @org.junit.jupiter.api.Test
+    public void validateLogoutResponseWithoutIssueInstant() throws Exception {
+        FedizContext config = getFederationConfigurator().getFedizContext("ROOT");
+
+        Status status =
+            SAML2PResponseComponentBuilder.createStatus("urn:oasis:names:tc:SAML:2.0:status:Success", null);
+        LogoutResponse response = SAML2PResponseComponentBuilder.createSAMLLogoutResponse(
+            UUID.randomUUID().toString(), TEST_IDP_ISSUER, status, TEST_REQUEST_URL);
+        response.setIssueInstant(null);
+        signResponse(response, "mystskey");
+
+        Document doc = docBuilderFactory.newDocumentBuilder().newDocument();
+        Element responseElement = OpenSAMLUtil.toDom(response, doc);
+        doc.appendChild(responseElement);
+
+        HttpServletRequest req = EasyMock.createMock(HttpServletRequest.class);
+        EasyMock.expect(req.getRequestURL()).andReturn(new StringBuffer(TEST_REQUEST_URL));
+        EasyMock.expect(req.getRemoteAddr()).andReturn(TEST_CLIENT_ADDRESS);
+        EasyMock.replay(req);
+
+        FedizRequest wfReq = new FedizRequest();
+        wfReq.setResponseToken(encodeResponse(responseElement));
+        wfReq.setState(UUID.randomUUID().toString());
+        wfReq.setRequest(req);
+        wfReq.setSignOutResponse(true);
+
+        ProcessingException ex = Assertions.assertThrows(ProcessingException.class,
+            () -> new SAMLProcessorImpl().processRequest(wfReq, config));
+        Assertions.assertEquals(TYPE.INVALID_REQUEST, ex.getType());
     }
 
     private Element createLogoutResponse(String statusValue, String destination,
