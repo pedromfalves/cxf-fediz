@@ -33,6 +33,7 @@
    <modules>
       <module>core</module>
       <module>tomcat</module>
+      <module>jetty12</module>
       <module>spring</module>
       <module>cxf</module>
    </modules>

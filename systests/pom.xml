@@ -35,6 +35,7 @@
       <module>idp</module>
       <module>webapps</module>
       <module>custom</module>
+      <module>jetty12</module>
       <module>tomcat</module>
       <module>spring</module>
       <module>cxf</module>

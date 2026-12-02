@@ -131,6 +131,21 @@
                 <exclude>org.apache.cxf.fediz:fediz-idp</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-idp-sts</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-oidc</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-jetty12</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-cxf</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-spring</exclude>
+            </excludes>
+            <scope>runtime</scope>
+        </dependencySet>
+        <dependencySet>
+            <outputDirectory>apache-fediz-${project.version}/plugins/jetty12/lib</outputDirectory>
+            <unpack>false</unpack>
+            <useTransitiveFiltering>true</useTransitiveFiltering>
+            <excludes>
+                <exclude>org.apache.cxf.fediz:fediz-idp</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-idp-sts</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-oidc</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-tomcat</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-cxf</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-spring</exclude>
             </excludes>
@@ -145,6 +160,7 @@
                 <exclude>org.apache.cxf.fediz:fediz-idp-sts</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-oidc</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-tomcat</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-jetty12</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-cxf</exclude>
             </excludes>
             <scope>runtime</scope>
@@ -158,6 +174,7 @@
                 <exclude>org.apache.cxf.fediz:fediz-idp-sts</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-oidc</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-tomcat</exclude>
+                <exclude>org.apache.cxf.fediz:fediz-jetty12</exclude>
                 <exclude>org.apache.cxf.fediz:fediz-spring</exclude>
             </excludes>
             <scope>runtime</scope>
