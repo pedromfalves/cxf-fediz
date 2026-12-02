@@ -19,16 +19,15 @@
 
 package org.apache.cxf.fediz.systests.tomcat;
 
-import com.gargoylesoftware.htmlunit.WebClient;
-import com.gargoylesoftware.htmlunit.html.DomElement;
-import com.gargoylesoftware.htmlunit.html.DomNodeList;
-import com.gargoylesoftware.htmlunit.html.HtmlForm;
-import com.gargoylesoftware.htmlunit.html.HtmlPage;
-import com.gargoylesoftware.htmlunit.html.HtmlSubmitInput;
-
 import org.apache.cxf.fediz.core.ClaimTypes;
 import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
+import org.htmlunit.WebClient;
+import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNodeList;
+import org.htmlunit.html.HtmlForm;
+import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlSubmitInput;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -61,7 +60,7 @@ public class HolderOfKeyTest {
 
         final WebClient webClient = new WebClient();
         webClient.getOptions().setUseInsecureSSL(true);
-        webClient.getOptions().setSSLClientCertificate(
+        webClient.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("client.jks"), "storepass", "jks");
         webClient.getCredentialsProvider().setCredentials(
             new AuthScope("localhost", Integer.parseInt(TomcatLauncher.getIdpHttpsPort())),

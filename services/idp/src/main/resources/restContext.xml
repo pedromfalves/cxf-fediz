@@ -55,21 +55,27 @@
 
     <bean id="jsonProvider" class="com.fasterxml.jackson.jaxrs.json.JacksonJaxbJsonProvider" />
     
-    <!-- CXF Swagger2Feature -->
-    <bean id="swagger2Customizer" class="org.apache.cxf.jaxrs.swagger.Swagger2Customizer">
+    <!-- CXF OpenApiFeature: serves the API description at /services/rs/openapi.json -->
+    <bean id="openApiCustomizer" class="org.apache.cxf.jaxrs.openapi.OpenApiCustomizer">
         <property name="replaceTags" value="true" />
-    </bean> 
-    <bean id="swagger2Feature" class="org.apache.cxf.jaxrs.swagger.Swagger2Feature">
+    </bean>
+    <bean id="openApiFeature" class="org.apache.cxf.jaxrs.openapi.OpenApiFeature">
         <property name="title" value="Apache Fediz IDP" />
         <property name="version" value="${project.version}" />
         <property name="description" value="Apache Fediz IDP ${project.version}" />
-        <property name="contact" value="dev@cxf.apache.org" />
+        <property name="contactEmail" value="dev@cxf.apache.org" />
 
-        <property name="resourcePackage" value="org.apache.cxf.fediz.service.idp.rest" />
-        <property name="scanAllResources" value="true" />
+        <property name="resourcePackages">
+            <set>
+                <value>org.apache.cxf.fediz.service.idp.rest</value>
+            </set>
+        </property>
+        <property name="readAllResources" value="true" />
 
-        <property name="customizer" ref="swagger2Customizer" />
+        <property name="customizer" ref="openApiCustomizer" />
         <property name="prettyPrint" value="true" />
+        <!-- The Swagger UI was removed from the IdP in FEDIZ-242 -->
+        <property name="supportSwaggerUi" value="false" />
     </bean>
     
     <jaxrs:server id="idpService" address="/rs">
@@ -88,7 +94,7 @@
             <ref bean="exceptionMapper" />
         </jaxrs:providers>
         <jaxrs:features>
-            <ref bean="swagger2Feature" />
+            <ref bean="openApiFeature" />
         </jaxrs:features>
         <jaxrs:extensionMappings>
             <entry key="json" value="application/json;charset=UTF-8" />

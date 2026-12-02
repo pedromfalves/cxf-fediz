@@ -42,6 +42,10 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+import org.springframework.security.web.context.DelegatingSecurityContextRepository;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 import static org.apache.cxf.fediz.spring.web.FederationAuthenticationEntryPoint.SAVED_CONTEXT;
 
@@ -50,9 +54,23 @@ public class FederationAuthenticationFilter extends AbstractAuthenticationProces
 
     private FederationConfig federationConfig;
 
+    private SecurityContextRepository securityContextRepository;
+
     public FederationAuthenticationFilter() {
         super("/j_spring_fediz_security_check");
         setAuthenticationFailureHandler(new SimpleUrlAuthenticationFailureHandler());
+        // Save the authenticated SecurityContext to the HTTP session explicitly, as Spring Security's
+        // own login filters do. Without this, the login is not persisted when the SecurityContext
+        // must be saved explicitly (opt-in in Spring Security 5.8, the default from 6.0).
+        this.securityContextRepository = new DelegatingSecurityContextRepository(
+            new RequestAttributeSecurityContextRepository(), new HttpSessionSecurityContextRepository());
+        super.setSecurityContextRepository(this.securityContextRepository);
+    }
+
+    @Override
+    public void setSecurityContextRepository(SecurityContextRepository securityContextRepository) {
+        super.setSecurityContextRepository(securityContextRepository);
+        this.securityContextRepository = securityContextRepository;
     }
 
     @Override
@@ -60,6 +78,12 @@ public class FederationAuthenticationFilter extends AbstractAuthenticationProces
         throws IOException {
 
         if (isTokenExpired()) {
+            // Remove the expired login from the session as well, not just from the SecurityContextHolder.
+            // Otherwise, when the SecurityContext must be saved explicitly, the next request still carries
+            // the expired login and is rejected again, causing a redirect loop.
+            SecurityContext emptyContext = SecurityContextHolder.createEmptyContext();
+            SecurityContextHolder.setContext(emptyContext);
+            securityContextRepository.saveContext(emptyContext, request, response);
             throw new ExpiredTokenException("Token is expired");
         }
 

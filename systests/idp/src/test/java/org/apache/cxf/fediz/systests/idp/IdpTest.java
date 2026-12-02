@@ -28,18 +28,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 
-import com.gargoylesoftware.htmlunit.CookieManager;
-import com.gargoylesoftware.htmlunit.FailingHttpStatusCodeException;
-import com.gargoylesoftware.htmlunit.UnexpectedPage;
-import com.gargoylesoftware.htmlunit.WebClient;
-import com.gargoylesoftware.htmlunit.WebResponse;
-import com.gargoylesoftware.htmlunit.html.DomElement;
-import com.gargoylesoftware.htmlunit.html.DomNodeList;
-import com.gargoylesoftware.htmlunit.html.HtmlForm;
-import com.gargoylesoftware.htmlunit.html.HtmlPage;
-import com.gargoylesoftware.htmlunit.html.HtmlSubmitInput;
-import com.gargoylesoftware.htmlunit.xml.XmlPage;
-
 import org.apache.catalina.LifecycleException;
 import org.apache.catalina.LifecycleState;
 import org.apache.catalina.connector.Connector;
@@ -52,6 +40,17 @@ import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.wss4j.dom.engine.WSSConfig;
 import org.apache.xml.security.keys.KeyInfo;
 import org.apache.xml.security.signature.XMLSignature;
+import org.htmlunit.CookieManager;
+import org.htmlunit.FailingHttpStatusCodeException;
+import org.htmlunit.UnexpectedPage;
+import org.htmlunit.WebClient;
+import org.htmlunit.WebResponse;
+import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNodeList;
+import org.htmlunit.html.HtmlForm;
+import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlSubmitInput;
+import org.htmlunit.xml.XmlPage;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assertions;
@@ -259,7 +258,7 @@ public class IdpTest {
 
         final WebClient webClient = new WebClient();
         webClient.getOptions().setUseInsecureSSL(true);
-        webClient.getOptions().setSSLClientCertificate(
+        webClient.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("client.jks"), "storepass", "jks");
 
         final XmlPage rpPage = webClient.getPage(url);
@@ -292,7 +291,7 @@ public class IdpTest {
 
         final WebClient webClient = new WebClient();
         webClient.getOptions().setUseInsecureSSL(true);
-        webClient.getOptions().setSSLClientCertificate(
+        webClient.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("client.jks"), "storepass", "jks");
 
         final XmlPage rpPage = webClient.getPage(url);
@@ -325,7 +324,7 @@ public class IdpTest {
 
         final WebClient webClient = new WebClient();
         webClient.getOptions().setUseInsecureSSL(true);
-        webClient.getOptions().setSSLClientCertificate(
+        webClient.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("client.jks"), "storepass", "jks");
 
         final XmlPage rpPage = webClient.getPage(url);
@@ -1353,8 +1352,8 @@ public class IdpTest {
     }
 
     @org.junit.jupiter.api.Test
-    public void testSwagger() throws Exception {
-        String url = "https://localhost:" + getIdpHttpsPort() + "/fediz-idp/services/rs/swagger.json";
+    public void testOpenApi() throws Exception {
+        String url = "https://localhost:" + getIdpHttpsPort() + "/fediz-idp/services/rs/openapi.json";
 
         String user = "alice";
         String password = "ecila";
@@ -1365,8 +1364,8 @@ public class IdpTest {
             new AuthScope("localhost", Integer.parseInt(getIdpHttpsPort())),
             new UsernamePasswordCredentials(user, password));
 
-        final UnexpectedPage swaggerPage = webClient.getPage(url);
-        WebResponse response = swaggerPage.getWebResponse();
+        final UnexpectedPage openApiPage = webClient.getPage(url);
+        WebResponse response = openApiPage.getWebResponse();
         Assertions.assertEquals("application/json", response.getContentType());
         String json = response.getContentAsString();
         Assertions.assertTrue(json.contains("Claims"));

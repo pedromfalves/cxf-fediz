@@ -22,20 +22,19 @@ package org.apache.cxf.fediz.systests.common;
 import java.net.URL;
 import java.util.ArrayList;
 
-import com.gargoylesoftware.htmlunit.CookieManager;
-import com.gargoylesoftware.htmlunit.FailingHttpStatusCodeException;
-import com.gargoylesoftware.htmlunit.HttpMethod;
-import com.gargoylesoftware.htmlunit.WebClient;
-import com.gargoylesoftware.htmlunit.WebRequest;
-import com.gargoylesoftware.htmlunit.html.DomElement;
-import com.gargoylesoftware.htmlunit.html.DomNodeList;
-import com.gargoylesoftware.htmlunit.html.HtmlForm;
-import com.gargoylesoftware.htmlunit.html.HtmlPage;
-import com.gargoylesoftware.htmlunit.html.HtmlSubmitInput;
-import com.gargoylesoftware.htmlunit.util.NameValuePair;
-
 import org.apache.cxf.fediz.core.ClaimTypes;
 import org.apache.wss4j.dom.engine.WSSConfig;
+import org.htmlunit.CookieManager;
+import org.htmlunit.FailingHttpStatusCodeException;
+import org.htmlunit.HttpMethod;
+import org.htmlunit.WebClient;
+import org.htmlunit.WebRequest;
+import org.htmlunit.html.DomElement;
+import org.htmlunit.html.DomNodeList;
+import org.htmlunit.html.HtmlForm;
+import org.htmlunit.html.HtmlPage;
+import org.htmlunit.html.HtmlSubmitInput;
+import org.htmlunit.util.NameValuePair;
 
 import org.junit.jupiter.api.Assertions;
 
@@ -61,7 +60,7 @@ public abstract class AbstractClientCertTests {
 
         final WebClient webClient = new WebClient();
         webClient.getOptions().setUseInsecureSSL(true);
-        webClient.getOptions().setSSLClientCertificate(
+        webClient.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("alice_client.jks"), "storepass", "jks");
 
         webClient.getOptions().setJavaScriptEnabled(false);
@@ -121,7 +120,7 @@ public abstract class AbstractClientCertTests {
         final WebClient webClient = new WebClient();
         webClient.setCookieManager(cookieManager);
         webClient.getOptions().setUseInsecureSSL(true);
-        webClient.getOptions().setSSLClientCertificate(
+        webClient.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("alice_client.jks"), "storepass", "jks");
 
         webClient.getOptions().setJavaScriptEnabled(false);
@@ -154,7 +153,7 @@ public abstract class AbstractClientCertTests {
         final WebClient webClient2 = new WebClient();
         webClient2.setCookieManager(cookieManager);
         webClient2.getOptions().setUseInsecureSSL(true);
-        webClient2.getOptions().setSSLClientCertificate(
+        webClient2.getOptions().setSSLClientCertificateKeyStore(
             this.getClass().getClassLoader().getResource("server.jks"), "tompass", "jks");
 
         WebRequest request = new WebRequest(new URL(url), HttpMethod.POST);

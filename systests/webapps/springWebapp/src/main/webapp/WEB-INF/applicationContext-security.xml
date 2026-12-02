@@ -31,7 +31,9 @@ http://www.springframework.org/schema/context http://www.springframework.org/sch
     <!-- DISABLE in production as it might log confidential information about the user -->
     <!--<sec:debug />-->
 
-    <sec:http entry-point-ref="federationEntryPoint" use-expressions="true">
+    <!-- security-context-explicit-save mirrors the Spring Security 6+ default, so these tests check that
+         FederationAuthenticationFilter saves the login to the session itself -->
+    <sec:http entry-point-ref="federationEntryPoint" use-expressions="true" security-context-explicit-save="true">
         <sec:intercept-url pattern="/" access="permitAll"/>
         <sec:intercept-url pattern="/fediz" access="permitAll"/>
         <sec:intercept-url pattern="/index.html" access="permitAll"/>
