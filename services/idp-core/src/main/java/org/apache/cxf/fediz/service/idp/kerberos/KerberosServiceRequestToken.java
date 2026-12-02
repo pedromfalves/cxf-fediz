@@ -70,7 +70,7 @@ public class KerberosServiceRequestToken extends AbstractAuthenticationToken {
      * @see KerberosServiceAuthenticationProvider
      */
     public KerberosServiceRequestToken(byte[] token) {
-        super(null);
+        super((Collection<? extends GrantedAuthority>)null);
         if (token != null) {
             this.token = Arrays.copyOf(token, token.length);
         } else {
