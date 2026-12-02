@@ -23,7 +23,7 @@
    <parent>
        <groupId>org.apache.cxf.fediz</groupId>
        <artifactId>fediz</artifactId>
-       <version>1.7.3-SNAPSHOT</version>
+       <version>2.0.0-SNAPSHOT</version>
    </parent>
    <groupId>org.apache.cxf.fediz</groupId>
    <artifactId>plugin</artifactId>
@@ -33,7 +33,6 @@
    <modules>
       <module>core</module>
       <module>tomcat</module>
-      <module>jetty9</module>
       <module>spring</module>
       <module>cxf</module>
    </modules>
@@ -55,12 +54,4 @@
          </plugin>
       </plugins>
    </build>
-   <profiles>
-     <profile>
-       <id>websphere</id>
-       <modules>
-         <module>websphere</module>
-       </modules>
-     </profile>
-   </profiles>
 </project>

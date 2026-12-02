@@ -23,7 +23,7 @@
    <parent>
        <groupId>org.apache.cxf.fediz</groupId>
        <artifactId>fediz</artifactId>
-       <version>1.7.3-SNAPSHOT</version>
+       <version>2.0.0-SNAPSHOT</version>
    </parent>
    <groupId>org.apache.cxf.fediz</groupId>
    <artifactId>fediz-systests</artifactId>
@@ -35,7 +35,6 @@
       <module>idp</module>
       <module>webapps</module>
       <module>custom</module>
-      <module>jetty9</module>
       <module>tomcat</module>
       <module>spring</module>
       <module>cxf</module>
@@ -46,13 +45,4 @@
       <module>samlsso</module>
    </modules>
    
-   <profiles>
-     <profile>
-       <id>websphere</id>
-       <modules>
-         <module>websphere</module>
-       </modules>
-     </profile>
-   </profiles>
-
 </project>
