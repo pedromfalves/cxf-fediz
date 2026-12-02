@@ -220,16 +220,20 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-maven-plugin</artifactId>
-                <version>${jetty9.version}</version>
+                <groupId>org.eclipse.jetty.ee11</groupId>
+                <artifactId>jetty-ee11-maven-plugin</artifactId>
+                <version>${jetty.version}</version>
                 <inherited>true</inherited>
                 <configuration>
                     <webApp>
                         <contextPath>/fediz-idp-sts</contextPath>
                     </webApp>
-                    <jettyXml>${project.build.directory}/test-classes/jetty.xml,${project.build.directory}/test-classes/jetty-ssl-context.xml,
-                    ${project.build.directory}/test-classes/jetty-ssl.xml,${project.build.directory}/test-classes/jetty-https.xml</jettyXml>
+                    <jettyXmls>
+                        <jettyXml>${project.build.directory}/test-classes/jetty.xml</jettyXml>
+                        <jettyXml>${project.build.directory}/test-classes/jetty-ssl-context.xml</jettyXml>
+                        <jettyXml>${project.build.directory}/test-classes/jetty-ssl.xml</jettyXml>
+                        <jettyXml>${project.build.directory}/test-classes/jetty-https.xml</jettyXml>
+                    </jettyXmls>
                     <stopPort>${jetty.port}</stopPort>
                     <stopKey>STOP</stopKey>
                     <skip>${skipTests}</skip>
@@ -240,11 +244,8 @@
                         <phase>pre-integration-test</phase>
                         <inherited>true</inherited>
                         <goals>
-                            <goal>deploy-war</goal>
+                            <goal>start-war</goal>
                         </goals>
-                        <configuration>
-                            <daemon>true</daemon>
-                        </configuration>
                     </execution>
                     <execution>
                         <id>stop-jetty</id>

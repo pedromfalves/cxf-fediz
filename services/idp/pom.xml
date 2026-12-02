@@ -177,23 +177,27 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.eclipse.jetty</groupId>
-                <artifactId>jetty-maven-plugin</artifactId>
-                <version>${jetty9.version}</version>
+                <groupId>org.eclipse.jetty.ee11</groupId>
+                <artifactId>jetty-ee11-maven-plugin</artifactId>
+                <version>${jetty.version}</version>
                 <inherited>true</inherited>
                 <configuration>
                     <skip>${skipTests}</skip>
                     <stopPort>${idp.stop.port}</stopPort>
                     <stopKey>STOP</stopKey>
-                    <jettyXml>${project.build.directory}/test-classes/jetty.xml,${project.build.directory}/test-classes/jetty-ssl-context.xml,
-                    ${project.build.directory}/test-classes/jetty-ssl.xml,${project.build.directory}/test-classes/jetty-https.xml</jettyXml>
+                    <jettyXmls>
+                        <jettyXml>${project.build.directory}/test-classes/jetty.xml</jettyXml>
+                        <jettyXml>${project.build.directory}/test-classes/jetty-ssl-context.xml</jettyXml>
+                        <jettyXml>${project.build.directory}/test-classes/jetty-ssl.xml</jettyXml>
+                        <jettyXml>${project.build.directory}/test-classes/jetty-https.xml</jettyXml>
+                    </jettyXmls>
                     <contextHandlers>
-                        <contextHandler implementation="org.eclipse.jetty.maven.plugin.JettyWebAppContext">
+                        <contextHandler implementation="org.eclipse.jetty.ee11.maven.plugin.MavenWebAppContext">
                             <war>${project.build.directory}/fediz-idp-sts.war</war>
                             <contextPath>/fediz-idp-sts</contextPath>
                             <throwUnavailableOnStartupException>false</throwUnavailableOnStartupException>
                         </contextHandler>
-                        <contextHandler implementation="org.eclipse.jetty.maven.plugin.JettyWebAppContext">
+                        <contextHandler implementation="org.eclipse.jetty.ee11.maven.plugin.MavenWebAppContext">
                             <war>${project.build.directory}/fediz-idp.war</war>
                             <contextPath>/fediz-idp</contextPath>
                         </contextHandler>
@@ -204,12 +208,8 @@
                         <id>start-jetty</id>
                         <phase>pre-integration-test</phase>
                         <goals>
-                            <goal>deploy-war</goal>
+                            <goal>start-war</goal>
                         </goals>
-                        <configuration>
-                            <scanIntervalSeconds>0</scanIntervalSeconds>
-                            <daemon>true</daemon>
-                        </configuration>
                     </execution>
                     <execution>
                         <id>stop-jetty</id>
@@ -309,11 +309,11 @@
                 </filters>
                 <plugins>
                     <plugin>
-                        <groupId>org.eclipse.jetty</groupId>
-                        <artifactId>jetty-maven-plugin</artifactId>
+                        <groupId>org.eclipse.jetty.ee11</groupId>
+                        <artifactId>jetty-ee11-maven-plugin</artifactId>
                         <configuration>
                             <contextHandlers>
-                                <contextHandler implementation="org.eclipse.jetty.maven.plugin.JettyWebAppContext">
+                                <contextHandler implementation="org.eclipse.jetty.ee11.maven.plugin.MavenWebAppContext">
                                     <war>${project.build.directory}/fediz-idp.war</war>
                                     <contextPath>/fediz-idp</contextPath>
                                 </contextHandler>
@@ -343,11 +343,11 @@
                 </filters>
                 <plugins>
                     <plugin>
-                        <groupId>org.eclipse.jetty</groupId>
-                        <artifactId>jetty-maven-plugin</artifactId>
+                        <groupId>org.eclipse.jetty.ee11</groupId>
+                        <artifactId>jetty-ee11-maven-plugin</artifactId>
                         <configuration>
                             <contextHandlers>
-                                <contextHandler implementation="org.eclipse.jetty.maven.plugin.JettyWebAppContext">
+                                <contextHandler implementation="org.eclipse.jetty.ee11.maven.plugin.MavenWebAppContext">
                                     <war>${project.build.directory}/fediz-idp-remote.war</war>
                                     <contextPath>/fediz-idp-remote</contextPath>
                                 </contextHandler>
@@ -409,11 +409,11 @@
                         </executions>
                     </plugin>
                     <plugin>
-                        <groupId>org.eclipse.jetty</groupId>
-                        <artifactId>jetty-maven-plugin</artifactId>
+                        <groupId>org.eclipse.jetty.ee11</groupId>
+                        <artifactId>jetty-ee11-maven-plugin</artifactId>
                         <configuration>
                             <contextHandlers combine.children="append">
-                                <contextHandler implementation="org.eclipse.jetty.maven.plugin.JettyWebAppContext">
+                                <contextHandler implementation="org.eclipse.jetty.ee11.maven.plugin.MavenWebAppContext">
                                     <war>${project.build.directory}/fediz-idp-sts.war</war>
                                     <contextPath>/fediz-idp-sts</contextPath>
                                 </contextHandler>

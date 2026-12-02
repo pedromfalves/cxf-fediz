@@ -57,8 +57,6 @@
         <jaxb.runtime.version>4.0.9</jaxb.runtime.version>
         <jaxb.version>4.0.5</jaxb.version>
         <jetty.version>12.1.15</jetty.version>
-        <!-- Only for the jetty-maven-plugin of services/idp and services/sts, until it moves to Jetty 12 -->
-        <jetty9.version>9.4.58.v20250814</jetty9.version>
         <junit.version>5.14.4</junit.version>
         <kerby.version>2.1.1</kerby.version>
         <log4j.version>2.25.2</log4j.version>
